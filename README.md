@@ -42,10 +42,14 @@ Ouvrir `http://127.0.0.1:5173/`. L’application doit être servie par HTTP ; l�
 
 Le core FFmpeg (~34 Mo) est auto-hébergé et chargé une seule fois. Les URLs sont construites depuis `document.baseURI`, et Vite utilise `base: './'`, donc le build fonctionne aussi sous un sous-chemin GitHub Pages comme `/repo/`.
 
+`dist/` est généré avec `npm run build`, mais il est ignoré par Git et n’est pas versionné. Le workflow `.github/workflows/pages.yml` installe les dépendances, exécute les tests, reconstruit le site et publie `dist/` via GitHub Actions à chaque push sur `main` (ou via `workflow_dispatch`). Dans les réglages du dépôt, **Settings → Pages → Build and deployment → Source** doit être configuré sur **GitHub Actions**.
+
 ```sh
 npm run build
-# Publier le contenu de dist/ sur GitHub Pages
+# Le déploiement GitHub Pages est automatique ; aucun commit de dist/ n’est nécessaire
 ```
+
+Le site est publié à `https://bohaincommuniste-lang.github.io/medalocal/`.
 
 Aucun fichier média n’est envoyé à un serveur de conversion ou d’inférence.
 

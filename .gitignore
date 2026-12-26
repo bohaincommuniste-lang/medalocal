@@ -1,7 +1,8 @@
 # Dependencies
 node_modules/
 
-# Production build : dist/ est versionné pour GitHub Pages
+# Production build : régénéré par GitHub Actions, non versionné
+dist/
 dist-ssr/
 
 # Tests and coverage

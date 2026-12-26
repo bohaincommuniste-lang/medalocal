@@ -20,6 +20,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        # Le dépôt utilise SHA-256 ; forcer aussi le format du dépôt du runner.
+        env:
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: init.defaultObjectFormat
+          GIT_CONFIG_VALUE_0: sha256
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
