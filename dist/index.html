@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="MedaLocal — conversion, upscaling IA et suppression d’arrière-plan localement avec WASM." />
+    <title>MedaLocal — L’atelier</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="./assets/index-DZuSLn79.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cc78UZVk.css">
+  </head>
+  <body>
+    <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="icon-upload" viewBox="0 0 24 24">
+        <path d="M12 16V4m0 0L7 9m5-5l5 5M4 15v5h16v-5" fill="none" stroke="currentColor" stroke-width="2" />
+      </symbol>
+      <symbol id="icon-image" viewBox="0 0 24 24">
+        <rect x="2" y="3" width="20" height="18" fill="none" stroke="currentColor" stroke-width="2" />
+        <rect x="6" y="7" width="4" height="4" fill="currentColor" />
+        <path d="M3 18h5v-3h4v-3h4v-3h5v9" fill="none" stroke="currentColor" stroke-width="2" />
+      </symbol>
+      <symbol id="icon-video" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M10 8l6 4-6 4z" fill="currentColor" />
+      </symbol>
+      <symbol id="icon-audio" viewBox="0 0 24 24">
+        <path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4" fill="none" stroke="currentColor" stroke-width="2" />
+      </symbol>
+    </svg>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="0" y="0" width="6" height="6" fill="#5A5FEF" />
+            <rect x="8" y="0" width="6" height="6" fill="#FF6F61" />
+            <rect x="16" y="0" width="6" height="6" fill="#35D0BA" />
+            <rect x="0" y="8" width="6" height="6" fill="#35D0BA" />
+            <rect x="8" y="8" width="6" height="6" fill="#5A5FEF" />
+            <rect x="16" y="8" width="6" height="6" fill="#FF6F61" />
+            <rect x="0" y="16" width="6" height="6" fill="#FF6F61" />
+            <rect x="8" y="16" width="6" height="6" fill="#35D0BA" />
+            <rect x="16" y="16" width="6" height="6" fill="#5A5FEF" />
+          </svg>
+          <span class="brand-word">medalocal</span>
+        </div>
+        <span class="local-badge"><i></i> 100 % local</span>
+      </header>
+
+      <main id="atelier" class="main-content">
+        <section class="page-intro" aria-labelledby="page-title">
+          <div class="intro-copy">
+            <h1 id="page-title">L’atelier</h1>
+            <p>Convertissez, agrandissez avec IA et détourez vos images. Tout reste dans votre navigateur.</p>
+          </div>
+          <button class="primary-button" id="import-button" type="button">
+            <svg class="icon"><use href="#icon-upload" /></svg>
+            Importer un média
+          </button>
+        </section>
+
+        <section class="workbench" aria-label="Atelier de conversion">
+          <div class="preview-panel">
+            <div class="panel-topline">
+              <div>
+                <h2>Aperçu</h2>
+                <p id="preview-file-name">Aucun média sélectionné</p>
+              </div>
+              <span class="file-badge" id="preview-file-badge">PNG</span>
+            </div>
+            <div class="media-preview" id="media-preview">
+              <div class="comparison-stage" id="comparison-stage" hidden>
+                <img id="before-image" alt="Image originale" draggable="false" />
+                <img id="after-image" alt="Image convertie" draggable="false" hidden />
+                <span class="comparison-label comparison-label-before">Original</span>
+                <span class="comparison-label comparison-label-after">Résultat</span>
+                <div class="comparison-handle" id="comparison-handle" aria-hidden="true"></div>
+              </div>
+              <div class="video-preview" id="video-preview" hidden>
+                <video id="video-preview-player" controls playsinline preload="auto" aria-label="Aperçu vidéo local"></video>
+                <div class="video-preview-info" id="video-preview-info">Préparation de l’aperçu vidéo…</div>
+              </div>
+              <div class="audio-preview" id="audio-preview" hidden>
+                <canvas id="audio-level-canvas" width="640" height="140" role="img" aria-label="Évolution du niveau sonore en décibels"></canvas>
+                <audio id="audio-preview-player" controls></audio>
+                <div class="audio-preview-info" id="audio-preview-info">Analyse audio…</div>
+              </div>
+              <div class="preview-placeholder" id="preview-placeholder">Déposez un média pour voir son aperçu.</div>
+            </div>
+            <div class="comparison-controls" id="comparison-controls" hidden>
+              <label for="comparison-slider">Comparer</label>
+              <input id="comparison-slider" type="range" min="0" max="100" value="50" aria-label="Position du comparateur" />
+              <output id="comparison-value" for="comparison-slider">50 %</output>
+            </div>
+            <div class="image-metadata" id="image-metadata" hidden>
+              <div><span>Original</span><strong id="original-info">—</strong></div>
+              <div id="result-metadata" hidden><span>Résultat</span><strong id="result-info">—</strong></div>
+            </div>
+            <div class="preview-footer">
+              <span id="preview-status">En attente d’un média</span>
+              <span>FFmpeg + IA WASM</span>
+            </div>
+          </div>
+
+          <div class="settings-panel">
+            <div class="settings-heading">
+              <h2>Nouvelle conversion</h2>
+              <p>Choisissez un média, un format et un réglage.</p>
+            </div>
+
+            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Importer un média">
+              <input id="media-file" type="file" accept="image/*,video/*,audio/*" hidden />
+              <svg class="icon dropzone-icon"><use href="#icon-upload" /></svg>
+              <div><strong id="file-label">Déposez un média ici</strong><span id="file-help">ou parcourez vos fichiers</span></div>
+            </div>
+
+            <div class="media-switch" role="group" aria-label="Type de média">
+              <button class="is-selected" type="button" data-kind="image">Image</button>
+              <button type="button" data-kind="video">Vidéo</button>
+              <button type="button" data-kind="audio">Son</button>
+            </div>
+
+            <div class="setting-row">
+              <span class="setting-label">Format de sortie</span>
+              <select class="format-select-native" id="output-format" aria-label="Format de sortie"></select>
+            </div>
+
+            <div class="option-grid" id="image-options">
+              <div class="option image-ai-option">
+                <label for="upscale">Agrandissement IA</label>
+                <select id="upscale">
+                  <option value="1" selected>Aucun</option>
+                  <option value="2">×2 IA</option>
+                  <option value="4">×4 IA</option>
+                </select>
+                <small>Real-ESRGAN · WASM</small>
+              </div>
+              <button class="ai-button" id="background-button" type="button" disabled>
+                Supprimer l’arrière-plan
+              </button>
+            </div>
+
+            <div class="option-grid" id="video-options" hidden>
+              <div class="option">
+                <label for="crf">Compression (CRF)</label>
+                <input id="crf" type="range" min="0" max="51" value="28" />
+                <output id="crf-value" for="crf">28</output>
+              </div>
+            </div>
+
+            <div class="option-grid" id="audio-options" hidden>
+              <div class="option">
+                <label for="audio-bitrate">Débit audio</label>
+                <select id="audio-bitrate">
+                  <option value="128">128 kbps</option>
+                  <option value="192" selected>192 kbps</option>
+                  <option value="320">320 kbps</option>
+                </select>
+              </div>
+              <div class="option">
+                <label for="audio-channels">Canaux audio</label>
+                <select id="audio-channels">
+                  <option value="2" selected>Stéréo</option>
+                  <option value="1">Mono</option>
+                </select>
+              </div>
+            </div>
+
+            <details class="advanced-options" id="advanced-options" hidden>
+              <summary>Options avancées</summary>
+              <div class="advanced-content">
+                <div class="advanced-group" id="advanced-image" hidden>
+                  <label for="jpeg-quality">Qualité JPEG</label>
+                  <select id="jpeg-quality">
+                    <option value="high">Haute</option>
+                    <option value="medium" selected>Moyenne</option>
+                    <option value="low">Basse</option>
+                  </select>
+                </div>
+              </div>
+            </details>
+
+            <button class="convert-button" id="convert-button" type="button" disabled>Lancer la conversion</button>
+            <div class="conversion-status" id="conversion-status" role="status" aria-live="polite">Sélectionnez un média pour commencer.</div>
+            <div class="progress-track" id="progress-track" hidden><span id="progress-bar"></span></div>
+            <div class="result-panel" id="result-panel" hidden>
+              <a class="download-link" id="download-link" href="#" download>Télécharger le fichier</a>
+              <span id="result-size"></span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
